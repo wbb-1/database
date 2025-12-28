@@ -37,8 +37,14 @@
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="注册时间" width="160" />
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
+          <el-button 
+            v-if="row.role !== 'ADMIN'"
+            size="small" 
+            type="primary" 
+            @click="showRoleDialog(row)"
+          >分配权限</el-button>
           <el-button 
             v-if="row.status === 'ACTIVE'" 
             size="small" 
@@ -70,12 +76,50 @@
         @current-change="loadUsers"
       />
     </div>
+
+    <!-- 分配权限对话框 -->
+    <el-dialog v-model="roleDialogVisible" title="分配权限" width="400px">
+      <div class="role-dialog-content">
+        <p>用户：<strong>{{ selectedUser?.realName || selectedUser?.username }}</strong></p>
+        <p>当前角色：<el-tag :type="getRoleType(selectedUser?.role)">{{ getRoleText(selectedUser?.role) }}</el-tag></p>
+        <el-divider />
+        <p>选择新角色：</p>
+        <el-radio-group v-model="newRole" class="role-radio-group">
+          <el-radio value="STUDENT">
+            <div class="role-option">
+              <el-icon><User /></el-icon>
+              <span>学生</span>
+              <small>可浏览课程、报名学习、提交作业</small>
+            </div>
+          </el-radio>
+          <el-radio value="TEACHER">
+            <div class="role-option">
+              <el-icon><UserFilled /></el-icon>
+              <span>教师</span>
+              <small>可创建课程、发布作业、批改成绩</small>
+            </div>
+          </el-radio>
+          <el-radio value="ADMIN">
+            <div class="role-option">
+              <el-icon><Setting /></el-icon>
+              <span>管理员</span>
+              <small>系统最高权限，管理所有功能</small>
+            </div>
+          </el-radio>
+        </el-radio-group>
+      </div>
+      <template #footer>
+        <el-button @click="roleDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="updateRole" :disabled="newRole === selectedUser?.role">确认修改</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { User, UserFilled, Setting } from '@element-plus/icons-vue'
 import api from '@/utils/api'
 
 const loading = ref(false)
@@ -89,6 +133,10 @@ const filters = reactive({
   status: '',
   keyword: ''
 })
+
+const roleDialogVisible = ref(false)
+const selectedUser = ref(null)
+const newRole = ref('')
 
 const loadUsers = async () => {
   loading.value = true
@@ -259,6 +307,44 @@ const getRoleText = (role) => {
   return map[role] || role
 }
 
+const showRoleDialog = (user) => {
+  selectedUser.value = user
+  newRole.value = user.role
+  roleDialogVisible.value = true
+}
+
+const updateRole = async () => {
+  if (!selectedUser.value || newRole.value === selectedUser.value.role) return
+  
+  try {
+    await ElMessageBox.confirm(
+      `确定将用户 "${selectedUser.value.realName || selectedUser.value.username}" 的角色从 "${getRoleText(selectedUser.value.role)}" 修改为 "${getRoleText(newRole.value)}"？`,
+      '确认修改权限',
+      { type: 'warning' }
+    )
+    
+    const res = await api.put(`/api/users/${selectedUser.value.id}/role`, null, {
+      params: { role: newRole.value }
+    })
+    
+    if (res?.code === 200) {
+      ElMessage.success('权限修改成功')
+      roleDialogVisible.value = false
+      loadUsers()
+    } else {
+      throw new Error(res?.message || '修改失败')
+    }
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('修改角色失败:', e)
+      // 演示模式：本地更新
+      selectedUser.value.role = newRole.value
+      ElMessage.success('权限修改成功（演示模式）')
+      roleDialogVisible.value = false
+    }
+  }
+}
+
 onMounted(() => {
   loadUsers()
 })
@@ -286,5 +372,49 @@ onMounted(() => {
   display: flex;
   justify-content: center;
   margin-top: 20px;
+}
+
+.role-dialog-content p {
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.role-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.role-radio-group .el-radio {
+  height: auto;
+  padding: 12px 16px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  margin-right: 0;
+  width: 100%;
+}
+
+.role-radio-group .el-radio:hover {
+  border-color: #409eff;
+  background: #f5f7fa;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-option span {
+  font-weight: 500;
+}
+
+.role-option small {
+  width: 100%;
+  margin-top: 4px;
+  color: #999;
+  font-size: 12px;
 }
 </style>

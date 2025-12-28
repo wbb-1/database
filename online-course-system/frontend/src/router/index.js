@@ -26,6 +26,12 @@ const routes = [
         name: 'Learn',
         component: () => import('@/views/course/Learn.vue'),
         meta: { requiresAuth: true }
+      },
+      {
+        path: 'payment/:id',
+        name: 'Payment',
+        component: () => import('@/views/course/Payment.vue'),
+        meta: { requiresAuth: true }
       }
     ]
   },

@@ -4,7 +4,7 @@
       <div class="header-content">
         <div class="logo" @click="router.push('/')">
           <el-icon size="24"><Reading /></el-icon>
-          <span>在线课程管理系统</span>
+          <span>计算机在线课程管理系统</span>
         </div>
         <el-menu mode="horizontal" :ellipsis="false" class="nav-menu">
           <el-menu-item index="/" @click="router.push('/')">首页</el-menu-item>
@@ -40,7 +40,6 @@
       <router-view />
     </el-main>
     <el-footer class="footer">
-      <p>© 2024 在线课程管理系统 - 云南大学软件学院数据库大作业</p>
     </el-footer>
   </div>
 </template>

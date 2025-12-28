@@ -137,4 +137,21 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         user.setStatus(status);
         this.updateById(user);
     }
+
+    public void updateUserRole(Long userId, String role) {
+        User user = this.getById(userId);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        // 验证角色有效性
+        if (!"STUDENT".equals(role) && !"TEACHER".equals(role) && !"ADMIN".equals(role)) {
+            throw new RuntimeException("无效的角色类型");
+        }
+        user.setRole(role);
+        // 如果升级为教师，自动设置认证状态为已通过
+        if ("TEACHER".equals(role)) {
+            user.setCertificationStatus("APPROVED");
+        }
+        this.updateById(user);
+    }
 }

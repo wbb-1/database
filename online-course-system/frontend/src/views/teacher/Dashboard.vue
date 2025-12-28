@@ -135,6 +135,8 @@ onMounted(() => {
 <style scoped>
 .dashboard-page h1 {
   margin-bottom: 24px;
+  color: #1e3c72;
+  font-size: 24px;
 }
 
 .stats-row {
@@ -146,18 +148,24 @@ onMounted(() => {
 
 .stat-card {
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 16px;
+  padding: 24px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
 }
 
 .stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -165,20 +173,22 @@ onMounted(() => {
 }
 
 .stat-value {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  color: #333;
+  color: #1e3c72;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #999;
+  color: #888;
+  margin-top: 4px;
 }
 
 .section {
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
 }
 
 .section-header {
@@ -191,5 +201,10 @@ onMounted(() => {
 .section-header h2 {
   font-size: 18px;
   margin: 0;
+  color: #1e3c72;
+}
+
+.section-header .el-button {
+  border-radius: 8px;
 }
 </style>

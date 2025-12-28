@@ -83,18 +83,25 @@ const stats = ref({
 
 const recentCourses = ref([])
 
-// 课程封面图片映射
+// 课程封面图片映射（支持模糊匹配）
 const getCoverImage = (course) => {
-  const imageMap = {
-    'Vue3前端开发实战': '/images/vue.png',
-    'Java从入门到精通': '/images/java.png',
-    'MySQL数据库设计与优化': '/images/mysql.png'
-  }
-  return imageMap[course.title] || course.coverImage || '/images/default-cover.jpg'
+  const title = course.title?.toLowerCase() || ''
+  
+  // 根据关键词匹配图片
+  if (title.includes('vue') || title.includes('前端') || title.includes('软工') || title.includes('软件')) return '/images/vue.png'
+  if (title.includes('java')) return '/images/java.png'
+  if (title.includes('mysql') || title.includes('数据库')) return '/images/mysql.png'
+  if (title.includes('python')) return '/images/python.png'
+  
+  // 使用课程自带封面或默认占位图
+  return course.coverImage || null
 }
 
 const handleImageError = (e) => {
-  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzQwOWVmZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+6K++56iLPC90ZXh0Pjwvc3ZnPg=='
+  // 生成带课程名首字的彩色占位图
+  const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399']
+  const randomColor = colors[Math.floor(Math.random() * colors.length)]
+  e.target.src = `data:image/svg+xml,${encodeURIComponent(`<svg width="200" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="120" fill="${randomColor}"/><text x="50%" y="50%" font-size="20" fill="#fff" text-anchor="middle" dy=".3em">课程</text></svg>`)}`
 }
 
 const loadData = async () => {
@@ -120,8 +127,8 @@ onMounted(() => {
 <style scoped>
 .dashboard-page h1 {
   margin-bottom: 24px;
+  color: #0d47a1;
   font-size: 24px;
-  color: #333;
 }
 
 .stats-row {
@@ -133,18 +140,24 @@ onMounted(() => {
 
 .stat-card {
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 16px;
+  padding: 24px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
 }
 
 .stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,20 +165,22 @@ onMounted(() => {
 }
 
 .stat-value {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  color: #333;
+  color: #0d47a1;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #999;
+  color: #888;
+  margin-top: 4px;
 }
 
 .section {
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
 }
 
 .section-header {
@@ -178,6 +193,7 @@ onMounted(() => {
 .section-header h2 {
   font-size: 18px;
   margin: 0;
+  color: #0d47a1;
 }
 
 .course-list {
@@ -188,16 +204,23 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 16px;
-  border: 1px solid #eee;
-  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e8f4fd;
+  border-radius: 12px;
   margin-bottom: 12px;
+  transition: all 0.3s;
+  background: #fafcff;
+}
+
+.course-item:hover {
+  border-color: #1976d2;
+  box-shadow: 0 4px 15px rgba(25, 118, 210, 0.1);
 }
 
 .course-cover {
   width: 120px;
   height: 80px;
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -214,11 +237,16 @@ onMounted(() => {
 .course-info h3 {
   font-size: 16px;
   margin: 0 0 8px;
+  color: #1a237e;
 }
 
 .course-info p {
   font-size: 13px;
-  color: #999;
+  color: #888;
   margin: 0 0 12px;
+}
+
+.course-item .el-button {
+  border-radius: 8px;
 }
 </style>

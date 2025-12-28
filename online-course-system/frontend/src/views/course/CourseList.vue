@@ -140,19 +140,21 @@ const loadCourses = async () => {
 }
 
 const getCoverImage = (title, coverImage) => {
-  // 根据课程标题映射本地图片
-  const imageMap = {
-    'Vue3前端开发实战': '/images/vue.png',
-    'Java从入门到精通': '/images/java.png', 
-    'MySQL数据库设计与优化': '/images/mysql.png'
-  }
+  const t = title?.toLowerCase() || ''
   
-  // 优先使用标题映射的图片，其次使用coverImage，最后使用默认图片
-  return imageMap[title] || coverImage || 'https://via.placeholder.com/400x240?text=课程封面'
+  // 根据关键词模糊匹配图片
+  if (t.includes('vue') || t.includes('前端') || t.includes('软工') || t.includes('软件')) return '/images/vue.png'
+  if (t.includes('java')) return '/images/java.png'
+  if (t.includes('mysql') || t.includes('数据库')) return '/images/mysql.png'
+  if (t.includes('python')) return '/images/python.png'
+  
+  return coverImage || null
 }
 
 const handleImageError = (event) => {
-  event.target.src = 'https://via.placeholder.com/400x240/f0f0f0/999999?text=课程封面'
+  const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399']
+  const randomColor = colors[Math.floor(Math.random() * colors.length)]
+  event.target.src = `data:image/svg+xml,${encodeURIComponent(`<svg width="400" height="240" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="240" fill="${randomColor}"/><text x="50%" y="50%" font-size="24" fill="#fff" text-anchor="middle" dy=".3em">课程</text></svg>`)}`
 }
 
 onMounted(() => {

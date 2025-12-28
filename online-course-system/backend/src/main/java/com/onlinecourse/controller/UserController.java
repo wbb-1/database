@@ -85,4 +85,14 @@ public class UserController {
         userService.updateUserStatus(id, status);
         return Result.success();
     }
+
+    @Operation(summary = "修改用户角色(管理员)")
+    @PutMapping("/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Result<Void> updateUserRole(
+            @PathVariable Long id,
+            @RequestParam String role) {
+        userService.updateUserRole(id, role);
+        return Result.success();
+    }
 }

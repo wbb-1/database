@@ -92,65 +92,88 @@ const handleCommand = (command) => {
 <style scoped>
 .dashboard-layout {
   height: 100vh;
+  display: flex;
 }
 
 .sidebar {
-  background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+  background: linear-gradient(180deg, #1a237e 0%, #283593 100%);
   height: 100vh;
   position: fixed;
   left: 0;
   top: 0;
+  z-index: 100;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.1);
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: 24px 20px;
   color: #fff;
   font-size: 18px;
   font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
 .sidebar-menu {
   background: transparent;
   border: none;
+  padding: 12px 0;
 }
 
 .sidebar-menu .el-menu-item {
-  color: rgba(255,255,255,0.7);
+  color: rgba(255,255,255,0.8);
+  margin: 4px 12px;
+  border-radius: 8px;
+  height: 48px;
+  line-height: 48px;
 }
 
-.sidebar-menu .el-menu-item:hover,
-.sidebar-menu .el-menu-item.is-active {
-  background: rgba(255,255,255,0.1);
+.sidebar-menu .el-menu-item:hover {
+  background: rgba(255,255,255,0.15);
   color: #fff;
+}
+
+.sidebar-menu .el-menu-item.is-active {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-weight: 500;
+}
+
+.sidebar-menu :deep(.el-divider) {
+  margin: 16px 20px;
+  border-color: rgba(255,255,255,0.1);
 }
 
 .el-container {
   margin-left: 220px;
+  background: #f0f2f5;
 }
 
 .topbar {
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-  padding: 0 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  padding: 0 24px;
+  height: 64px !important;
 }
 
 .topbar-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 60px;
+  height: 64px;
 }
 
 .welcome {
-  font-size: 16px;
-  color: #333;
+  font-size: 15px;
+  color: #1a237e;
+  font-weight: 500;
 }
 
 .main-area {
-  background: #f5f7fa;
-  min-height: calc(100vh - 60px);
+  background: #f0f2f5;
+  min-height: calc(100vh - 64px);
+  padding: 24px;
 }
 </style>

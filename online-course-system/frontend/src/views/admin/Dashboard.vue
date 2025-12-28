@@ -89,6 +89,8 @@ onMounted(() => {
 <style scoped>
 .dashboard-page h1 {
   margin-bottom: 24px;
+  color: #1a237e;
+  font-size: 24px;
 }
 
 .stats-row {
@@ -100,18 +102,24 @@ onMounted(() => {
 
 .stat-card {
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 16px;
+  padding: 24px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
 }
 
 .stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,14 +127,15 @@ onMounted(() => {
 }
 
 .stat-value {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  color: #333;
+  color: #1a237e;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #999;
+  color: #888;
+  margin-top: 4px;
 }
 
 .row {
@@ -135,14 +144,27 @@ onMounted(() => {
   gap: 20px;
 }
 
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
 .pending-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-left: 4px solid #1976d2;
 }
 
 .pending-card h3 {
   margin: 0;
   font-size: 16px;
+  color: #1a237e;
+}
+
+.pending-card .el-button {
+  border-radius: 8px;
 }
 </style>

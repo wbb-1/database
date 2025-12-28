@@ -96,7 +96,7 @@
                   <span>{{ post.viewCount || 0 }} 浏览</span>
                   <div class="post-actions">
                     <el-button 
-                      v-if="enrolled" 
+                      v-if="enrolled || isTeacher" 
                       type="text" 
                       size="small" 
                       @click="showReplyDialogFunc(post)"
@@ -266,6 +266,13 @@ const handleEnroll = async () => {
     return
   }
 
+  // 如果课程有费用，跳转到支付页面
+  if (course.value.price > 0) {
+    router.push(`/payment/${courseId}`)
+    return
+  }
+
+  // 免费课程直接报名
   enrolling.value = true
   try {
     const res = await api.post(`/api/enrollments/enroll/${courseId}`)
@@ -430,16 +437,21 @@ const viewPostDetail = async (postId) => {
 }
 
 const getCoverImage = (title, coverImage) => {
-  const imageMap = {
-    'Vue3前端开发实战': '/images/vue.png',
-    'Java从入门到精通': '/images/java.png', 
-    'MySQL数据库设计与优化': '/images/mysql.png'
-  }
-  return imageMap[title] || coverImage || '/images/default-cover.jpg'
+  const t = title?.toLowerCase() || ''
+  
+  // 根据关键词模糊匹配图片
+  if (t.includes('vue') || t.includes('前端') || t.includes('软工') || t.includes('软件')) return '/images/vue.png'
+  if (t.includes('java')) return '/images/java.png'
+  if (t.includes('mysql') || t.includes('数据库')) return '/images/mysql.png'
+  if (t.includes('python')) return '/images/python.png'
+  
+  return coverImage || null
 }
 
 const handleImageError = (event) => {
-  event.target.src = '/images/default-cover.jpg'
+  const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399']
+  const randomColor = colors[Math.floor(Math.random() * colors.length)]
+  event.target.src = `data:image/svg+xml,${encodeURIComponent(`<svg width="400" height="240" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="240" fill="${randomColor}"/><text x="50%" y="50%" font-size="24" fill="#fff" text-anchor="middle" dy=".3em">课程</text></svg>`)}`
 }
 
 const formatDuration = (seconds) => {
@@ -500,7 +512,7 @@ onMounted(() => {
 }
 
 .course-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e88e5 100%);
   border-radius: 12px;
   padding: 40px;
   margin-bottom: 24px;

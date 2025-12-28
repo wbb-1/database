@@ -48,18 +48,23 @@ const page = ref(1)
 const size = ref(12)
 const total = ref(0)
 
-// 课程封面图片映射
+// 课程封面图片映射（支持模糊匹配）
 const getCoverImage = (course) => {
-  const imageMap = {
-    'Vue3前端开发实战': '/images/vue.png',
-    'Java从入门到精通': '/images/java.png',
-    'MySQL数据库设计与优化': '/images/mysql.png'
-  }
-  return imageMap[course.title] || course.coverImage || '/images/default-cover.jpg'
+  const title = course.title?.toLowerCase() || ''
+  
+  // 根据关键词匹配图片
+  if (title.includes('vue') || title.includes('前端') || title.includes('软工') || title.includes('软件')) return '/images/vue.png'
+  if (title.includes('java')) return '/images/java.png'
+  if (title.includes('mysql') || title.includes('数据库')) return '/images/mysql.png'
+  if (title.includes('python')) return '/images/python.png'
+  
+  return course.coverImage || null
 }
 
 const handleImageError = (e) => {
-  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzQwOWVmZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+6K++56iLPC90ZXh0Pjwvc3ZnPg=='
+  const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399']
+  const randomColor = colors[Math.floor(Math.random() * colors.length)]
+  e.target.src = `data:image/svg+xml,${encodeURIComponent(`<svg width="200" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="120" fill="${randomColor}"/><text x="50%" y="50%" font-size="20" fill="#fff" text-anchor="middle" dy=".3em">课程</text></svg>`)}`
 }
 
 const loadCourses = async () => {

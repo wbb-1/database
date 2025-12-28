@@ -8,7 +8,7 @@
         <el-card>
           <el-form :model="basicSettings" label-width="150px">
             <el-form-item label="系统名称">
-              <el-input v-model="basicSettings.siteName" placeholder="在线课程管理系统" />
+              <el-input v-model="basicSettings.siteName" placeholder="计算机在线课程管理系统" />
             </el-form-item>
             <el-form-item label="系统Logo">
               <el-input v-model="basicSettings.logoUrl" placeholder="Logo图片URL" />
@@ -138,7 +138,7 @@ const backingUp = ref(false)
 const loadingBackups = ref(false)
 
 const basicSettings = ref({
-  siteName: '在线课程管理系统',
+  siteName: '计算机在线课程管理系统',
   logoUrl: '',
   contactEmail: '',
   icpNumber: ''

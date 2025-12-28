@@ -69,13 +69,10 @@ public class StatisticsService {
                 .mapToInt(Course::getEnrollCount).sum();
         stats.put("totalEnrollments", totalEnrollments);
         
-        // 总收入
+        // 总收入：报名人数 * 课程价格
         BigDecimal totalIncome = BigDecimal.ZERO;
         for (Course course : courses) {
-            long enrollCount = enrollmentMapper.selectCount(new LambdaQueryWrapper<Enrollment>()
-                    .eq(Enrollment::getCourseId, course.getId())
-                    .eq(Enrollment::getPaymentStatus, "PAID"));
-            totalIncome = totalIncome.add(course.getPrice().multiply(BigDecimal.valueOf(enrollCount)));
+            totalIncome = totalIncome.add(course.getPrice().multiply(BigDecimal.valueOf(course.getEnrollCount())));
         }
         stats.put("totalIncome", totalIncome);
         
@@ -119,12 +116,12 @@ public class StatisticsService {
                 .eq(Course::getStatus, "PUBLISHED")));
         stats.put("totalEnrollments", enrollmentMapper.selectCount(null));
         
-        // 计算总收入
-        List<Enrollment> paidEnrollments = enrollmentMapper.selectList(
-                new LambdaQueryWrapper<Enrollment>().eq(Enrollment::getPaymentStatus, "PAID"));
+        // 修正总收入计算：遍历所有已发布课程，报名人数 * 课程价格
+        List<Course> publishedCourses = courseMapper.selectList(new LambdaQueryWrapper<Course>()
+                .eq(Course::getStatus, "PUBLISHED"));
         BigDecimal totalIncome = BigDecimal.ZERO;
-        for (Enrollment e : paidEnrollments) {
-            totalIncome = totalIncome.add(e.getPaidAmount() != null ? e.getPaidAmount() : BigDecimal.ZERO);
+        for (Course course : publishedCourses) {
+            totalIncome = totalIncome.add(course.getPrice().multiply(BigDecimal.valueOf(course.getEnrollCount())));
         }
         stats.put("totalIncome", totalIncome);
         return stats;
@@ -141,13 +138,8 @@ public class StatisticsService {
             stat.put("teacherName", teacher != null ? teacher.getRealName() : "");
             stat.put("enrollCount", course.getEnrollCount());
             
-            List<Enrollment> enrollments = enrollmentMapper.selectList(
-                    new LambdaQueryWrapper<Enrollment>()
-                            .eq(Enrollment::getCourseId, course.getId())
-                            .eq(Enrollment::getPaymentStatus, "PAID"));
-            BigDecimal income = enrollments.stream()
-                    .map(e -> e.getPaidAmount() != null ? e.getPaidAmount() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            // 修正收入计算：报名人数 * 课程价格
+            BigDecimal income = course.getPrice().multiply(BigDecimal.valueOf(course.getEnrollCount()));
             stat.put("totalIncome", income);
             
             double avgProgress = enrollmentMapper.selectList(

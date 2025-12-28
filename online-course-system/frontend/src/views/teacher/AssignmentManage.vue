@@ -179,22 +179,37 @@ const loadData = async () => {
 
 const loadTeacherCourses = async () => {
   try {
-    const res = await api.get('/api/courses/teacher')
-    if (res?.code === 200 && res.data) {
-      teacherCourses.value = res.data
-    } else {
-      throw new Error('API response invalid')
+    // 尝试多个API端点获取教师课程
+    let res
+    try {
+      res = await api.get('/api/courses/my')
+    } catch {
+      res = await api.get('/api/courses/teacher')
     }
+    
+    if (res?.code === 200 && res.data) {
+      // 处理分页数据格式
+      const courses = res.data.records || res.data
+      if (Array.isArray(courses) && courses.length > 0) {
+        teacherCourses.value = courses
+        return
+      }
+    }
+    throw new Error('No courses found')
   } catch (e) {
-    console.warn('加载教师课程失败，使用测试数据:', e)
-    // 添加测试数据以确保下拉框有内容
-    teacherCourses.value = [
-      { id: 1, title: 'Vue3前端开发实战' },
-      { id: 2, title: 'Java从入门到精通' },
-      { id: 3, title: 'MySQL数据库设计与优化' },
-      { id: 4, title: 'React全栈开发' },
-      { id: 5, title: 'Python数据分析' }
-    ]
+    console.warn('从API加载教师课程失败，尝试从公开接口获取:', e)
+    // 尝试从公开接口获取已发布课程
+    try {
+      const publicRes = await api.get('/api/public/courses', { params: { page: 1, size: 100 } })
+      if (publicRes?.code === 200 && publicRes.data?.records) {
+        teacherCourses.value = publicRes.data.records
+        return
+      }
+    } catch (e2) {
+      console.warn('公开接口也失败:', e2)
+    }
+    // 最后回退到空列表
+    teacherCourses.value = []
   }
 }
 
